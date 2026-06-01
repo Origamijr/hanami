@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>花見 · Flower Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+</head>
+<body>
+<div id="cc"></div>
+<!-- Two separate label canvases for z-ordering: node labels below, flower labels above -->
+<canvas id="nlc"></canvas>
+<canvas id="flc"></canvas>
+
+<div id="bar">
+  <span class="atitle">花見 HANAMI</span>
+  <button class="vbtn active" id="btn-taxonomy" onclick="setLayout('taxonomy')">Taxonomy</button>
+  <button class="vbtn" id="btn-meaning"  onclick="setLayout('meaning')">Meanings</button>
+  <button class="vbtn" id="btn-tier"     onclick="setLayout('tier')">Tier</button>
+  <div class="vdiv"></div>
+  <input id="srch" type="text" placeholder="Search…" oninput="onSearch(this.value)">
+  <div class="vdiv"></div>
+  <button class="ibtn" title="Reset view" onclick="resetView()" style="font-size:12px">⊙</button>
+  <button class="ibtn" title="Add flower" onclick="openEditor(null)">＋</button>
+  <button class="ibtn" title="Export CSV" onclick="exportCSV()">⬇</button>
+</div>
+
+<div id="legend"><h4 id="leg-title">Order</h4><div id="leg-list"></div></div>
+<div id="clabels"></div>
+<div id="tier-ticks"></div>
+<span class="axlbl" id="ax-xl">← Low Aesthetics</span>
+<span class="axlbl" id="ax-xr">High Aesthetics →</span>
+<span class="axlbl" id="ax-yt">↑ Positive</span>
+<span class="axlbl" id="ax-yb">Negative ↓</span>
+
+<div id="hcard">
+  <img id="hcard-img" src="" alt="" crossorigin="anonymous">
+  <div id="hcard-body">
+    <div id="hcard-name"></div>
+    <div id="hcard-sub"></div>
+    <div id="hcard-mean"></div>
+    <div id="hcard-pills"></div>
+    <div id="hcard-scores">
+      <div class="hscore">✦ <b id="hcard-aes"></b></div>
+      <div class="hscore">♡ <b id="hcard-sen"></b></div>
+    </div>
+  </div>
+</div>
+
+<div id="thcard">
+  <img id="thcard-img" src="" alt="" crossorigin="anonymous">
+  <div id="thcard-body">
+    <div id="thcard-name"></div>
+    <div class="thscore">✦ Aesthetics <b id="thcard-aes"></b></div>
+    <div class="thscore">♡ Sentiment <b id="thcard-sen"></b></div>
+  </div>
+</div>
+
+<div id="popup">
+  <img id="popup-img" src="" alt="">
+  <div id="popup-body">
+    <div id="popup-head">
+      <div>
+        <div id="popup-eng"></div>
+        <div id="popup-jpn"></div>
+        <div id="popup-sci"></div>
+      </div>
+      <div class="popup-btns">
+        <button class="pbtn" title="Edit" onclick="openEditorFromPopup()">✏</button>
+        <button class="pbtn" title="Close" onclick="closePopup()">✕</button>
+      </div>
+    </div>
+    <div id="popup-meanings"></div>
+    <div id="popup-taxonomy"></div>
+    <div id="popup-botanical"></div>
+    <div id="popup-scores"></div>
+    <div id="popup-links"></div>
+  </div>
+</div>
+
+<div id="nodetip">
+  <img id="nodetip-img" src="" alt="">
+  <div id="nodetip-inner">
+    <div id="nodetip-head">
+      <span id="nodetip-name"></span>
+      <button id="nodetip-close" onclick="closeNodeTip()">✕</button>
+    </div>
+    <div id="nodetip-extract">Loading…</div>
+    <a id="nodetip-link" href="#" target="_blank">Read on Wikipedia ↗</a>
+  </div>
+</div>
+
+<div id="badge">Loading…</div>
+
+<div id="overlay">
+  <div id="modal">
+    <div class="mhead">
+      <div class="mhead-l"><h2 id="m-title">Edit Flower</h2><div class="msub" id="m-sub"></div></div>
+      <button class="mclose" onclick="closeEditor()">✕</button>
+    </div>
+    <div class="msect">Identity</div>
+    <div class="fgrid">
+      <div class="fld"><label>English Name</label><input id="m-eng"></div>
+      <div class="fld"><label>Japanese Name</label><input id="m-jpn"></div>
+    </div>
+    <div class="fgrid w1"><div class="fld"><label>Scientific Name</label><input id="m-sci"></div></div>
+    <div class="fgrid w1"><div class="fld"><label>Other Names</label><input id="m-other"></div></div>
+    <div class="msect">Meanings</div>
+    <div class="fgrid w1"><div class="fld"><label>English Meanings</label><textarea id="m-mean" rows="2"></textarea></div></div>
+    <div class="fgrid w1"><div class="fld"><label>Japanese Meanings</label><textarea id="m-jmean" rows="2"></textarea></div></div>
+    <div class="msect">Botanical</div>
+    <div class="fgrid">
+      <div class="fld"><label>Plant Type</label><input id="m-type"></div>
+      <div class="fld"><label>Colors</label><input id="m-colors"></div>
+    </div>
+    <div class="fgrid">
+      <div class="fld"><label>Season</label><input id="m-season"></div>
+      <div class="fld"><label>Origin</label><input id="m-origin"></div>
+    </div>
+    <div class="fgrid">
+      <div class="fld"><label>Plant Height</label><input id="m-height"></div>
+      <div class="fld"><label>Flower Size</label><input id="m-fsize"></div>
+    </div>
+    <div class="fgrid">
+      <div class="fld"><label>No. of Petals</label><input id="m-petals"></div>
+      <div class="fld"><label>Flower Shape</label><input id="m-shape"></div>
+    </div>
+    <div class="msect">Images &amp; Links</div>
+    <div class="fgrid w1"><div class="fld"><label>Wikipedia Image URL</label><input id="m-wimg"></div></div>
+    <div class="fgrid w1"><div class="fld"><label>Source Image URL</label><input id="m-simg"></div></div>
+    <div class="fgrid w1"><div class="fld"><label>Wikipedia URL</label><input id="m-wurl"></div></div>
+    <div class="msect">Scores</div>
+    <div class="fgrid">
+      <div class="rwrap">
+        <div class="rhead"><label>Aesthetics</label><span class="rval" id="ra-v">5.0</span></div>
+        <input type="range" id="ra" min="0" max="10" step="0.5" value="5"
+          oninput="document.getElementById('ra-v').textContent=parseFloat(this.value).toFixed(1)">
+      </div>
+      <div class="rwrap">
+        <div class="rhead"><label>Sentiment</label><span class="rval" id="rs-v">5.0</span></div>
+        <input type="range" id="rs" min="0" max="10" step="0.5" value="5"
+          oninput="document.getElementById('rs-v').textContent=parseFloat(this.value).toFixed(1)">
+      </div>
+    </div>
+    <div class="mact">
+      <button class="btnc" onclick="closeEditor()">Cancel</button>
+      <button class="btns" onclick="saveEditor()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+<!-- Core initialization and constants -->
+<script src="js/init.js"></script>
+
+<!-- Coordinate and camera utilities -->
+<script src="js/coords.js"></script>
+
+<!-- Tree building and layout -->
+<script src="js/tree.js"></script>
+
+<!-- Meaning layout and k-means clustering -->
+<script src="js/meanings.js"></script>
+
+<!-- Tier (aesthetics/sentiment) layout -->
+<script src="js/tier.js"></script>
+
+<!-- Flower sprite creation and image loading -->
+<script src="js/flowers.js"></script>
+
+<!-- Raycasting for hit detection -->
+<script src="js/raycasting.js"></script>
+
+<!-- Layout switching between taxonomy/meaning/tier -->
+<script src="js/layout.js"></script>
+
+<!-- Search filtering -->
+<script src="js/search.js"></script>
+
+<!-- Hover cards -->
+<script src="js/hover.js"></script>
+
+<!-- Legend display -->
+<script src="js/legend.js"></script>
+
+<!-- Flower detail popup -->
+<script src="js/popup.js"></script>
+
+<!-- Wikipedia node tips -->
+<script src="js/nodetip.js"></script>
+
+<!-- Edit modal -->
+<script src="js/editor.js"></script>
+
+<!-- CSV export -->
+<script src="js/export.js"></script>
+
+<!-- Animation loop and drawing -->
+<script src="js/animation.js"></script>
+
+<!-- Mouse and keyboard events -->
+<script src="js/events.js"></script>
+
+<!-- CSV loading and app initialization -->
+<script src="js/main.js"></script>
+
+<script>
+// Initialize THREE.js scene after all modules load
+window.initThreeScene();
+window.initCanvases();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# 花見 HANAMI
+
+This is a largely vibe coded visualizer for a combination of data scraped from [hanakotoba](https://hananokotoba.com/) and wikepedia. This serves as a rough learning tool to help me familiarize myself with flowers and their rough meaning in modern Japanese culture.
+
+Floriography, aka the language of flowers, is the method by which flowers were used to signal various meanings and messages, typically covertly. While typically attributed to the Victorian Era, forms of floriography have long existed throughout the world throughout history. Japan had a form of floriography, seen roughly in haikus and ikebana, but modern Japanese floriography that attributed more exact meanings, known as hanakotoba (花言葉) developed during the meiji era, as a result of cultural import from Victorian practices.
+
+As a practice, floriography is frustratingly inconsistant on small details, but general trands do appear. As far as hanakotoba goes, unfortunately on the English side of the web, there only appears to be one visible [resource](https://hananokotoba.com/) (which is still written in Japanese). Although I pulled data from here, it's hard to say how consistent these meaning hold within the practice (expect similar variability as Victorian floriography). The data is roughly scrapped and machine translated, but I'll likely read over and edit the entries over time to refine the rough translations.
